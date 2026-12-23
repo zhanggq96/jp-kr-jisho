@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>辞書</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="wrap bar"><a class="logo" href="./"><img src="mark.svg" alt="">辞書</a>
+<nav></nav><label class="language"><span id="globe"></span><select id="lang"><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option></select></label></div></header>
+<section id="hero"><div class="art"></div>
+<div class="searchArea"><h1></h1>
+<form role="search"><span id="glass"></span><input id="query" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" maxlength="120" role="combobox" aria-controls="options" aria-expanded="false" aria-autocomplete="list">
+<button type="button" id="clear" hidden>×</button><button id="submit"></button>
+<div id="options" role="listbox" hidden></div></form>
+<div id="try"></div></div></section>
+<main class="wrap"></main>
+<footer class="wrap"><span>© 辞書</span><a href="SOURCES.md" target="_blank" rel="noopener"></a></footer>
+<script type="module" src="app.mjs"></script></body></html>
