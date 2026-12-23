@@ -1,0 +1,1 @@
+https://zhanggq96.github.io/jp-kr-jisho/
