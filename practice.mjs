@@ -1,4 +1,5 @@
 import {loadFile} from './search.mjs'
+import {renderGuide} from './guide.mjs'
 
 const rules = [
  ['Neutralisation','Syllable-final neutralisation','終声の中和','음절의 끝소리 규칙','꽃 → 꼳'],
@@ -56,6 +57,8 @@ export function createPractice({database,t,read,write,esc,link}){
  let length=[10,20,30].includes(prefs.length)?prefs.length:10
  let typing=prefs.typing===true
  let bank,root,deck=[],results=[],feedback=null,draft='',options=[]
+ let guideOpen=false, lesson=0, switchPage
+ const topics=[...rules.map(r=>r.slice(1,4)),...planned]
  const name=key=>t(...rules.find(r=>r[0]===key).slice(1,4))
  const $=s=>root.querySelector(s)
  const all=t=>t('Select all','すべて選択','전체 선택')
@@ -66,7 +69,7 @@ export function createPractice({database,t,read,write,esc,link}){
    deck=[]
    results=[]
    feedback=null
-   root.innerHTML=`<h1>${title()}</h1>
+   root.innerHTML=`
     <div class="heading"><h2>${t('Choose one or more rules','練習するルールを選択','연습할 규칙을 하나 이상 선택하세요')}</h2>
     <button id="all">${all(t)}</button></div>
     <div class="rule-grid">${rules.map(([key,en,ja,ko,example])=>`
@@ -125,7 +128,7 @@ export function createPractice({database,t,read,write,esc,link}){
    const done=results.length
    const score=results.filter(r=>r.correct).length+Number(!!feedback?.correct)
    const complete=done===deck.length
-   root.innerHTML=`<div class="heading"><h2>${title()}</h2><button id="settings">← ${settings()}</button></div>
+   root.innerHTML=`<div class="heading"><h2>${t('Quiz','クイズ','퀴즈')}</h2><button id="settings">← ${settings()}</button></div>
     <article class="round"><div class="heading"><b>${Math.min(done+1,deck.length)} / ${deck.length}</b>
     <span>${t('Correct','正解','정답')} · ${score}</span></div>
     <progress max="${deck.length}" value="${done+Number(!!feedback)}"></progress><div id="question"></div></article>`
@@ -151,9 +154,11 @@ export function createPractice({database,t,read,write,esc,link}){
        <b class="${feedback.correct?'right':'wrong'}">${feedback.correct?t('Correct!','正解！','정답입니다!'):feedback.value?t('Your answer','あなたの答え','내 답')+' · '+esc(feedback.value):t('Skipped','スキップ','건너뜀')}</b>
        <div class="reading" lang="ko">[${answer.slice(0,pos)}<mark>${answer[pos]}</mark>${answer.slice(pos+1)}]</div>
        <p>${name(key)} · <b lang="ko">${(key==='SilentH'?'ㅎ→∅':pattern).replaceAll('-','∅').replace('→',' → ')}</b></p></div>
-       <div class="actions">${link(word,t('Dictionary entry','辞書で見る','사전 보기'),'term')}
+       <div class="actions"><button id="explain">${t('Explain this rule','ルールの解説','규칙 설명')}</button>
+       ${link(word,t('Dictionary entry','辞書で見る','사전 보기'),'term')}
        <button class="primary" id="next">${last?t('Results','結果','결과'):t('Next','次へ','다음')} →</button></div>`
        $('#next').onclick=next
+       $('#explain').onclick=()=>{lesson=keys.indexOf(key);switchPage(true);root.parentElement.scrollIntoView({block:'start'})}
      }else{
        if(typing){
          response.innerHTML=`<form><input lang="ko" aria-label="${prompt}" autocomplete="off" spellcheck="false" maxlength="60" required>
@@ -170,21 +175,37 @@ export function createPractice({database,t,read,write,esc,link}){
        $('#skip').onclick=()=>check('')
      }
    }
-   if(focus)area.querySelector('input,button')?.focus({preventScroll:true})
+   if(focus)(area.querySelector('#next')||area.querySelector('input,button'))?.focus({preventScroll:true})
  }
  return async function mount(container){
-   root=container
+   container.innerHTML=`<div class="practice-top"><h1>${title()}</h1>
+     <div class="page-switch"><button>${t('Quiz','クイズ','퀴즈')}</button>
+     <button>${t('Rule guide','ルール解説','규칙 설명')}</button></div></div>
+     <div class="quiz-page"></div><div class="guide-page"></div>`
+   root=container.querySelector('.quiz-page')
+   const guide=container.querySelector('.guide-page')
+   const buttons=container.querySelectorAll('.page-switch button')
+   switchPage=open=>{
+     guideOpen=open
+     root.hidden=open
+     guide.hidden=!open
+     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(Boolean(i)===open)))
+     if(open)renderGuide(guide,topics,lesson,t,i=>lesson=i)
+   }
+   buttons.forEach((b,i)=>b.onclick=()=>switchPage(Boolean(i)))
+   switchPage(guideOpen)
+   const quiz=root
    if(!bank){
-     container.textContent=t('Loading practice…','読み込み中…','불러오는 중…')
+     quiz.textContent=t('Loading practice…','読み込み中…','불러오는 중…')
      try{
        const db=await database
        bank=await loadFile(new URL('./data/'+db.manifest.version+'/practice.gz?v=2',import.meta.url))
      }catch{
-       container.innerHTML='<button class="primary">'+t('Could not load practice. Retry','読み込み失敗。再試行','불러오기 실패. 다시 시도')+'</button>'
-       container.firstChild.onclick=()=>location.reload()
+       quiz.innerHTML='<button class="primary">'+t('Could not load practice. Retry','読み込み失敗。再試行','불러오기 실패. 다시 시도')+'</button>'
+       quiz.firstChild.onclick=()=>location.reload()
        return
      }
    }
-   if(container===root && container.isConnected)draw()
+   if(quiz===root && container.isConnected)draw()
  }
 }
