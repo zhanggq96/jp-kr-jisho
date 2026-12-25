@@ -15,7 +15,7 @@ function compare(a,b) {
   return other.next().done ? 0 : -1
 }
 
-async function loadFile(url) {
+export async function loadFile(url) {
   const response = await fetch(url)
   if (!response.ok) throw new Error(url + " HTTP " + response.status)
   const bytes = new Uint8Array(await response.arrayBuffer())

@@ -1,5 +1,6 @@
 import {openDictionary,normalize} from './search.mjs'
 import {landscape,illustration} from './art.mjs'
+import {createPractice} from './practice.mjs'
 const $=s=>document.querySelector(s)
 const input=$('#query'), options=$('#options'), main=$('main')
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('haru:'+k))??d}catch{return d}}
@@ -12,6 +13,7 @@ const t=(...choices)=>choices[languages.indexOf(lang)]||choices[0]
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const link=(word,label=esc(word),cls='')=>'<a class="'+cls+'" href="?q='+encodeURIComponent(word)+'">'+label+'</a>'
 const paths={
+ sound:'M3 10V14M7 6V18M12 2V22M17 7V17M21 10V14',
  book:'M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21',
  save:'M5 4Q5 3 6 3H18Q19 3 19 4V21L12 16L5 21Z',
  time:'M3 5V10H8M3 10A9 9 0 1 1 4 17M12 7V12L15 14',
@@ -35,14 +37,17 @@ function home(){
  picks[group].map(([w,r,k],i)=>'<div class="tile">'+link(w,illustration(['flower','sea','mountain'][i])+'<div><small lang="ja">'+r+'</small><strong lang="ja">'+w+'</strong><b lang="ko">'+k+'</b></div>')+bookmark(w)+'</div>').join('')+'</div>'
  $('#shuffle').onclick=()=>{group=(group+1)%picks.length;home();$('#shuffle').focus()}
 }
-const labels=()=>[t('Dictionary','辞書','사전'),t('Saved','保存済み','저장한 단어'),t('History','履歴','검색 기록')]
+const views=['','saved','history','pronunciation']
+const labels=()=>[t('Dictionary','辞書','사전'),t('Saved','保存済み','저장한 단어'),t('History','履歴','검색 기록'),t('Pronunciation','発音練習','발음 연습')]
+const practice=createPractice({database,t,read,write,esc,link})
 function layout(){
  document.documentElement.lang=lang
  $('#lang').value=lang
  $('#lang').ariaLabel=t('Interface language','表示言語','화면 언어')
  $('h1').textContent=t('Korean–Japanese Dictionary','韓国語・日本語辞典','한국어·일본어 사전')
- document.title=(q||$('h1').textContent)+' · 辞書'
- $('nav').innerHTML=labels().map((label,i)=>'<a href="'+['./','?view=saved','?view=history'][i]+'" '+(page===i?'class="active" aria-current="page"':'')+'>'+icon(['book','save','time'][i])+label+'</a>').join('')
+ document.title=(q||(page?labels()[page]:$('h1').textContent))+' · 辞書'
+ $('nav').innerHTML=[0,3,1,2].map(i=>'<a href="'+(i?'?view='+views[i]:'./')+'" '+(page===i?'class="active" aria-current="page"':'')+'>'+icon(['book','save','time','sound'][i])+labels()[i]+'</a>').join('')
+ $('#hero').hidden=page===3
  $('#hero').classList.toggle('compact',!!(q||page))
  input.placeholder=t('Search Korean or Japanese','韓国語・日本語で検索','한국어 또는 일본어 검색')
  input.ariaLabel=input.placeholder
@@ -106,6 +111,10 @@ async function results(id){
 function render(){
  const id=++version
  layout()
+ if(page===3){
+   main.innerHTML='<section class="practice"></section>'
+   return practice(main.firstChild)
+ }
  if(page)return collection()
  if(!q)return home()
  if(!main.querySelector('article'))main.textContent=t('Searching…','検索中…','검색 중…')
@@ -119,7 +128,7 @@ function route(){
  hide()
  const params=new URLSearchParams(location.search)
  q=params.get('q')?.trim()||''
- page=q?0:Math.max(0,['','saved','history'].indexOf(params.get('view')))
+ page=q?0:Math.max(0,views.indexOf(params.get('view')))
  input.value=q;$('#clear').hidden=!q;filter='';limit=10
  if(q){recent=[q,...recent.filter(w=>w!==q)].slice(0,50);write('history',recent)}
  render();scrollTo(0,0)

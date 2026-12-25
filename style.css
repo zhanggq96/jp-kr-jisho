@@ -11,3 +11,50 @@ input{flex:1}
 @media(max-width:740px){#options{max-height:38vh;overflow:auto}nav a{white-space:nowrap}}
 @media(max-width:370px){nav svg{display:none}input::placeholder{font-size:13px}}
 #hero{z-index:2}form{z-index:3}#options{z-index:4}
+/* Pronunciation practice */
+.practice{max-width:800px;margin:auto}
+.practice h1{margin:8px 0 28px;font-size:clamp(30px,4vw,43px)}
+.practice .heading{margin:0 0 14px}
+.practice .heading h2{font-size:19px}
+.practice .heading button,#skip{color:#116d63;font-weight:600}
+.rule-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rule-grid label{cursor:pointer;background:white;border:1px solid #d3dfd7;border-radius:14px;padding:18px 16px;min-height:98px;gap:10px}
+.rule-grid label:hover{border-color:#61998a}
+.rule-grid label:has(:checked){background:#e9f5ee;border-color:#16766b;box-shadow:inset 0 0 0 1px #16766b}
+.rule-grid input{width:19px;height:19px;flex:none;accent-color:#136e63;cursor:pointer}
+.rule-grid label:focus-within{outline:3px solid #e78055;outline-offset:2px}
+.rule-grid small{display:block;margin-top:4px}
+.rule-grid b{flex:none;margin-left:auto;font-weight:500;color:#126c64}
+.practice-controls,.actions,.review{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:16px}
+.practice-controls{margin-top:24px;padding-top:22px;border-top:1px solid #dbe3db}
+.practice-controls label{font-size:14px;gap:6px}
+.practice select,.actions button{padding:10px 14px;border:1px solid #cad7d0;border-radius:10px;background:white}
+.practice-controls button{margin-left:auto}
+.practice .primary{border:none;border-radius:10px;background:#136e63;color:white;padding:12px 22px;white-space:nowrap;font-weight:600}
+.practice .primary:hover{background:#0a5049}
+.practice button:disabled{opacity:.45;cursor:default}
+.round{max-width:640px;margin:22px auto;text-align:center;padding:26px}
+.round progress{display:block;width:100%;height:8px;accent-color:#136e63;margin-bottom:32px}
+.prompt{font-size:clamp(32px,6vw,50px);font-weight:bold;line-height:1.3;margin:16px 0 30px}
+.answers button{flex:1;font-size:21px;min-width:125px}
+.answers button:hover{background:#e9f5ee;color:#136e63}
+#skip{margin:22px 0 0;font-size:14px}
+.reading{font-size:30px;margin:8px}
+.reading mark{background:#fff0d5;color:#a03e23;border-radius:5px}
+.right{color:#126c64}.wrong{color:#a03e23}
+.round .actions:not(.answers){margin:24px 0 10px}
+.review{justify-content:space-between;border-top:1px solid #dbe3db;padding:12px 0}
+.review a{text-decoration:underline}
+@media(max-width:880px){nav svg{display:none}.rule-grid{grid-template-columns:1fr}.rule-grid label{min-height:0;padding:12px}.practice-controls{justify-content:space-between}.practice-controls button{width:100%}}
+@media(max-width:540px){.practice-controls label{width:100%;justify-content:space-between}.practice .heading{gap:6px}.practice .heading h2{font-size:16px}.practice h1{margin:0 0 16px}.rule-grid{gap:8px}.rule-grid label{font-size:14px}.rule-grid small{font-size:12px}.round{padding:16px}.answers{flex-direction:column;gap:10px}.answers button{width:100%}.practice select{padding:8px}.practice .primary{padding:11px 14px}nav a{font-size:clamp(11px,3.4vw,14px)}}
+.planned{margin-top:12px;gap:8px 12px}
+.planned label,.planned label:hover{cursor:default;background:#f0f0ed;color:#727674;border-color:#dfdfdb;min-height:0;padding:10px 16px;font-size:14px}
+.planned input{cursor:default}
+.planned small,.planned b{color:#707472;font-size:12px}
+.planned small{margin:0}
+.modes{display:flex;padding:4px;background:#e9efeb;border-radius:12px}
+.modes label{cursor:pointer;padding:9px 12px;border-radius:9px;justify-content:center}
+.modes label:has(:checked){background:#fff;box-shadow:0 1px 5px #153d3525;color:#106358;font-weight:600}
+.modes input{width:16px;height:16px;accent-color:#136e63;flex:none;cursor:pointer}
+.modes label:focus-within{outline:2px solid #e78055}
+@media(max-width:540px){.modes{width:100%}.modes label{padding:9px 4px;font-size:13px}.planned label{padding:8px 12px}}
